@@ -320,3 +320,74 @@ function fillChapterCourseDropdown() {
 document.addEventListener('DOMContentLoaded', fillChapterCourseDropdown);
 
 };
+
+
+// ---------- Snap a page: photo of notes -> key points ----------
+// The photo is shrunk in the browser (longest side 1600 px, JPEG) so it stays far below the 4 MB server limit.
+function photoToJpegBase64(file, maxSide = 1600) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      resolve(canvas.toDataURL("image/jpeg", 0.8).split(",")[1]);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not read that photo."));
+    };
+    img.src = objectUrl;
+  });
+}
+
+document.getElementById("photoToPoints").onclick = async () => {
+  const file = document.getElementById("photoFile").files[0];
+  if (!file) return alert("Take or choose a photo of your notes first.");
+
+  const btn = document.getElementById("photoToPoints");
+  const hint = document.getElementById("photoHint");
+  btn.disabled = true;
+  btn.innerText = "Reading photo...";
+  try {
+    const data64 = await photoToJpegBase64(file);
+    const res = await fetch(new URL("backend/summarize.php", window.location.href), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: document.getElementById("cNotes").value.trim(),
+        image: { mime: "image/jpeg", data: data64 }
+      })
+    });
+    if (res.status === 401) {
+      alert("Session expired. Please login again.");
+      window.location.href = "login.html";
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      alert(data.error || "Photo reading failed.");
+      return;
+    }
+    const points = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (typeof points !== "string") {
+      alert("Unexpected response from the photo reader.");
+      return;
+    }
+    document.getElementById("cNotes").value = points;
+    // textContent (not innerHTML): text from the AI is never treated as HTML.
+    hint.textContent = data.demo
+      ? "Demo sample shown: no GEMINI_API_KEY is configured, so your photo was not read."
+      : "Key points added to the notes box. Check them, then click Save Chapter.";
+  } catch (err) {
+    console.error("Photo error:", err);
+    alert("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Photo → key points";
+  }
+};

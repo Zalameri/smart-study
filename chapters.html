@@ -42,6 +42,14 @@
         <small class="muted">We read the PDF on your device and fill the notes box automatically.</small>
       </div>
 
+      <!-- Photo of notes -> key points (Gemini vision; labelled sample when no key is set) -->
+      <div class="row wrap" style="margin-top:8px;">
+        <label for="photoFile" class="muted">Snap a page of your notes:</label>
+        <input id="photoFile" type="file" accept="image/*" capture="environment" />
+        <button class="primary" id="photoToPoints">Photo → key points</button>
+        <small class="muted" id="photoHint">Take or choose a photo of a notes page; the key points fill the notes box.</small>
+      </div>
+
       <button class="primary" id="saveChapter">Save Chapter</button>
     </div>
   </section>
