@@ -34,4 +34,21 @@ $sc = row_to_client('schedule', ['course_id' => 'c1', 'start_time' => '09:00', '
 check('schedule rows get courseId/start/end', $sc['courseId'] === 'c1' && $sc['start'] === '09:00' && $sc['end'] === '10:00');
 check('course rows are unchanged', row_to_client('courses', ['id' => 'c1', 'name' => 'x']) === ['id' => 'c1', 'name' => 'x']);
 
+$okImg = ['mime' => 'image/jpeg', 'data' => base64_encode('fake-jpeg-bytes')];
+check('accepts a small JPEG', validate_summarize_image($okImg) === null);
+check('rejects non-array image', validate_summarize_image('x') !== null);
+check('rejects missing data', validate_summarize_image(['mime' => 'image/png']) !== null);
+check('rejects SVG/other types', validate_summarize_image(['mime' => 'image/svg+xml', 'data' => 'AAAA']) !== null);
+check('rejects invalid base64', validate_summarize_image(['mime' => 'image/png', 'data' => 'not base64!!']) !== null);
+check('rejects empty data', validate_summarize_image(['mime' => 'image/png', 'data' => '']) !== null);
+$big = ['mime' => 'image/png', 'data' => str_repeat('A', (SUMMARIZE_MAX_IMAGE_BYTES / 3 * 4) + 8)];
+check('rejects photos over 4 MB', validate_summarize_image($big) !== null);
+
+$textReq = build_gemini_request('hello');
+check('text request has one text part', count($textReq['contents'][0]['parts']) === 1 && strpos($textReq['contents'][0]['parts'][0]['text'], 'hello') !== false);
+$imgReq = build_gemini_request('', $okImg);
+$parts = $imgReq['contents'][0]['parts'];
+check('image request adds inline_data', count($parts) === 2 && $parts[1]['inline_data']['mime_type'] === 'image/jpeg' && $parts[1]['inline_data']['data'] === $okImg['data']);
+check('demo sample is clearly labelled', strpos(demo_photo_summary(), 'DEMO SAMPLE') !== false);
+
 exit($failures ? 1 : 0);

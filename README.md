@@ -23,6 +23,7 @@ Smart Study helps a student organise a semester:
 - 🤖 **AI summary (optional)**: summarise a chapter's notes with the Gemini API when you provide your own key.
 - 📝 **Quizzes from your own notes**: multiple-choice, true/false and fill-in-the-blank questions are generated from your chapter points, with an optional timed *exam mode*. Works with English and Arabic notes.
 - 🔁 **Review today (spaced repetition)**: on the Chapters page, the points of your chapters come back as flashcards. After each one you rate it *Forgot / Hard / Good / Easy* and the SM-2 algorithm schedules when you see it again. Progress is stored in this browser (localStorage), not in the database.
+- 📷 **Snap a page**: on the Chapters page, take or choose a photo of a notes page and Gemini vision turns it into key points in the notes box (`backend/summarize.php`, optional `image` field: JPEG/PNG/WebP, max 4 MB, validated before sending). Without `GEMINI_API_KEY` the endpoint returns a clearly labelled demo sample instead of reading the photo. Not yet tried against the real Gemini API from this repository's automation.
 - ⚙️ **Settings** saved per user, and an animated background.
 
 ## 🧰 Built with
@@ -55,7 +56,7 @@ The defaults match a typical MAMP setup (`127.0.0.1:8889`, user `root`). Change 
 |---|---|---|
 | `DB_HOST`, `DB_PORT` | `127.0.0.1`, `8889` | MySQL location (XAMPP usually uses port `3306`) |
 | `DB_USER`, `DB_PASS`, `DB_NAME` | `root`, `root`, `studysplan` | MySQL login and database |
-| `GEMINI_API_KEY` | *(empty)* | Enables the "summarize with AI" button |
+| `GEMINI_API_KEY` | *(empty)* | Enables the "summarize with AI" and "Photo → key points" buttons (photos get a labelled demo sample without it) |
 
 > 🔒 Never commit `env.local` or share your API key. Use a dedicated MySQL user instead of `root` if you ever host this online.
 
