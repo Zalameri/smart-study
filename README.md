@@ -84,6 +84,7 @@ smart-study/
 │   ├── auth.php, api.php, summarize.php    JSON endpoints
 │   ├── db.php, helpers.php                 database setup and shared helpers
 ├── tests/                                  JavaScript and PHP tests
+├── EXPLAINED.ar.md                         Arabic explanation of how the project works
 └── env.example                             configuration template
 ```
 
