@@ -86,10 +86,12 @@ smart-study/
 │   ├── app.js, chapters.js, schedule.js    page logic
 │   ├── quiz.js, quiz-utils.js              quiz UI and testable quiz generation
 │   ├── sm2.js, review.js                   SM-2 scheduling (tested) and the Review today card
+│   ├── demo-backend.js                     static demo mode (?demo=1)
 │   ├── threads.js, style.css               background animation and styles
 ├── backend/
 │   ├── auth.php, api.php, summarize.php    JSON endpoints
 │   ├── db.php, helpers.php                 database setup and shared helpers
+├── docs/screenshots/                       real screenshots used in this README
 ├── tests/                                  JavaScript and PHP tests
 ├── EXPLAINED.ar.md                         Arabic explanation of how the project works
 └── env.example                             configuration template
@@ -97,11 +99,32 @@ smart-study/
 
 ## 🖼️ Screenshots
 
-Review mode on a phone-sized screen (real app UI in headless Chromium, filled with two sample chapter points that include HTML to show it is escaped):
+Taken from the real app in headless Chromium, in demo mode (`?demo=1`, two sample courses, three schedule items, one chapter):
+
+| Weekly schedule | Chapters and Review today |
+|---|---|
+| ![Weekly schedule in demo mode](docs/screenshots/schedule-demo.png) | ![Chapters page in demo mode](docs/screenshots/chapters-demo.png) |
+
+Review mode on a phone-sized screen (two sample chapter points that include HTML, to show it is escaped):
 
 ![Review today on a phone](docs/screenshots/review-mode-phone.png)
 
-More screenshots have not been added yet.
+## 🏗️ Architecture
+
+```text
+Browser (HTML + vanilla JS)                      Server (PHP 8 + PDO)                MySQL
+ pages: index, schedule, chapters, quiz   --->   backend/auth.php   (register/login)   users
+ assets/app.js: storage layer + auth             backend/api.php    (load/save data)   courses, schedule,
+ assets/quiz-utils.js, sm2.js: pure logic        backend/summarize.php (Gemini, optional) chapters, settings
+        |  fetch('backend/...')  <-- session cookie (PHPSESSID) -->  backend/db.php, helpers.php
+        '-- demo mode (?demo=1): assets/demo-backend.js answers these requests in the browser instead
+```
+
+- **Data flow:** each page loads its data through `assets/app.js`, which calls `backend/api.php` (keys such as `sp_courses`, `sp_chapters`). Saving sends the whole list for that key; the server replaces that user's rows for the key (see "Ideas for future improvements").
+- **Per-user data:** `api.php` and `summarize.php` return 401 unless `$_SESSION['user_id']` is set, and every query filters by that user id. All tables reference `users(id)` with `ON DELETE CASCADE`.
+- **Security choices in the code:** passwords are stored with `password_hash` and checked with `password_verify`; the session id is regenerated on login and registration; SQL uses PDO prepared statements with `?` placeholders; user text is passed through `escapeHtml` before it is put into the page; database error details are not sent to the browser.
+- **Logic that runs only in the browser:** quiz generation (`quiz-utils.js`), SM-2 review scheduling (`sm2.js`, saved in localStorage) and the demo backend. These are plain functions with Node tests.
+- **Known gaps** (also listed below): no CSRF protection and `Access-Control-Allow-Origin: *` on the endpoints.
 
 ## 🔭 Ideas for future improvements
 

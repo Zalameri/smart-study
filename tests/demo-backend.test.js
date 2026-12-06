@@ -84,3 +84,10 @@ test('every page loads demo-backend.js before app.js', () => {
     assert.ok(demo !== -1 && demo < app, `${page}.html must load demo-backend.js before app.js`);
   }
 });
+
+test('sample courses use an emoji icon as colour, like courses made in the app', () => {
+  const res = createDemoBackend(memoryStore()).handle('backend/api.php?m=get&key=sp_courses');
+  const courses = typeof res.body === 'string' ? JSON.parse(res.body) : res.body;
+  assert.ok(courses.length > 0);
+  for (const c of courses) assert.ok(!/^#[0-9a-f]{3,8}$/i.test(c.color), `colour ${c.color} should be an emoji`);
+});
