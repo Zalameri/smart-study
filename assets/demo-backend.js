@@ -11,8 +11,8 @@
     return {
       sp_settings: { theme: 'dark' },
       sp_courses: [
-        { id: 'demo-c1', name: 'Data Structures', code: 'CS201', color: '#6c8cff' },
-        { id: 'demo-c2', name: 'Linear Algebra', code: 'MATH210', color: '#ff8c6c' },
+        { id: 'demo-c1', name: 'Data Structures', code: 'CS201', color: '📘' },
+        { id: 'demo-c2', name: 'Linear Algebra', code: 'MATH210', color: '📐' },
       ],
       sp_schedule: [
         { id: 'demo-s1', type: 'class', courseId: 'demo-c1', title: null, day: 'Sunday', start: '09:00', end: '10:30', place: 'Room 204', note: '' },
