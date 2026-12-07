@@ -39,3 +39,18 @@ test('true/false mutation changes the statement', () => {
   assert.notStrictEqual(mutate('Stacks are always LIFO'), 'Stacks are always LIFO');
   assert.strictEqual(mutate('There are 3 layers'), 'There are 4 layers');
 });
+
+test('firstQuizzableCourse picks the first course with enough chapter points', () => {
+  const { firstQuizzableCourse } = require('../assets/quiz-utils.js');
+  const courses = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  const chapters = [
+    { courseId: 'a', points: ['one', 'two'] },
+    { courseId: 'b', points: ['x', 'y'] },
+    { courseId: 'b', points: ['z'] },
+    { courseId: 'c', points: ['p', 'q', 'r'] },
+  ];
+  assert.strictEqual(firstQuizzableCourse(courses, chapters).id, 'b'); // 3 points across two chapters
+  assert.strictEqual(firstQuizzableCourse(courses, chapters, 4), null);
+  assert.strictEqual(firstQuizzableCourse([], chapters), null);
+  assert.strictEqual(firstQuizzableCourse(courses, null), null);
+});

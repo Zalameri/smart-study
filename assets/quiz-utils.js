@@ -99,6 +99,20 @@ function generateQuiz(facts, count, mode) {
   return items;
 }
 
+/**
+ * First course that has at least `minFacts` chapter points, or null.
+ * Used by demo mode so the Quiz page can start without manual steps.
+ */
+function firstQuizzableCourse(courses, chapters, minFacts = 3) {
+  for (const c of courses || []) {
+    const facts = (chapters || [])
+      .filter(ch => ch.courseId === c.id)
+      .reduce((n, ch) => n + ((ch.points || []).length), 0);
+    if (facts >= minFacts) return c;
+  }
+  return null;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { escapeHtml, cleanWord, shuffle, mutate, generateQuiz };
+  module.exports = { escapeHtml, cleanWord, shuffle, mutate, generateQuiz, firstQuizzableCourse };
 }

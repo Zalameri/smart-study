@@ -268,6 +268,20 @@ function init() {
   renderCourseOptions();
   renderChapterFilter();
   examTimerEl.textContent = '--:--';
+  autoStartInDemo();
+}
+
+// In demo mode (?demo=1) pick the first course that can make a quiz and build one,
+// so a visitor sees questions immediately. Never runs outside demo mode.
+function autoStartInDemo() {
+  let demoOn = false;
+  try { demoOn = sessionStorage.getItem('sp_demo') === '1'; } catch (e) { /* storage blocked */ }
+  if (!demoOn) return;
+  const course = firstQuizzableCourse(SP.data.courses(), SP.data.chapters());
+  if (!course) return;
+  courseSel.value = course.id;
+  renderChapterFilter();
+  document.getElementById('makeQuiz').click();
 }
 
 SP.init().then(init);
