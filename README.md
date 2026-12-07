@@ -53,7 +53,7 @@ The database (`studysplan` by default) and its tables are created automatically.
 The front end can run on its own with sample data. Serve the folder with any static server, for example
 `python3 -m http.server 8000`, and open <http://localhost:8000/index.html?demo=1>.
 In demo mode (`assets/demo-backend.js`) requests to `backend/*.php` are answered in the browser, nothing is sent anywhere,
-and the data lives only in that tab's `sessionStorage` (`?demo=0` switches it off). AI summaries are disabled in the demo.
+and the data lives only in that tab's `sessionStorage` (`?demo=0` switches it off). AI summaries are disabled in the demo. On the Quiz page the demo builds a sample quiz automatically (`autoStartInDemo` in `assets/quiz.js`); outside demo mode nothing changes.
 It is meant for static hosting such as GitHub Pages; a hosted demo is not set up yet (the repository owner has to enable Pages).
 
 ### Configuration (`env.local`)
