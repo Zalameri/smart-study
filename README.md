@@ -22,7 +22,7 @@ Smart Study helps a student organise a semester:
 - 📖 **Chapters & notes**: write notes per chapter and keep key points.
 - 🤖 **AI summary (optional)**: summarise a chapter's notes with the Gemini API when you provide your own key.
 - 📝 **Quizzes from your own notes**: multiple-choice, true/false and fill-in-the-blank questions are generated from your chapter points, with an optional timed *exam mode*. Works with English and Arabic notes.
-- 🔁 **Review today (spaced repetition)**: on the Chapters page, the points of your chapters come back as flashcards. After each one you rate it *Forgot / Hard / Good / Easy* and the SM-2 algorithm schedules when you see it again. Progress is stored in this browser (localStorage), not in the database.
+- 🔁 **Review today (spaced repetition)**: on the Chapters page, the points of your chapters come back as flashcards. After each one you rate it *Forgot / Hard / Good / Easy* and the SM-2 algorithm schedules when you see it again. Progress is stored in this browser (localStorage), not in the database. That means it is per device and per browser: it does not sync to other devices, and it is stored under one key (`sp_review`) that is not tied to the logged-in user, so two accounts using the same browser would share it. Clearing site data resets it.
 - 📷 **Snap a page**: on the Chapters page, take or choose a photo of a notes page and Gemini vision turns it into key points in the notes box (`backend/summarize.php`, optional `image` field: JPEG/PNG/WebP, max 4 MB, validated before sending). Without `GEMINI_API_KEY` the endpoint returns a clearly labelled demo sample instead of reading the photo. Not yet tried against the real Gemini API from this repository's automation.
 - ⚙️ **Settings** saved per user, and an animated background.
 
@@ -124,7 +124,7 @@ Browser (HTML + vanilla JS)                      Server (PHP 8 + PDO)           
 - **Per-user data:** `api.php` and `summarize.php` return 401 unless `$_SESSION['user_id']` is set, and every query filters by that user id. All tables reference `users(id)` with `ON DELETE CASCADE`.
 - **Security choices in the code:** passwords are stored with `password_hash` and checked with `password_verify`; the session id is regenerated on login and registration; SQL uses PDO prepared statements with `?` placeholders; user text is passed through `escapeHtml` before it is put into the page; database error details are not sent to the browser.
 - **Logic that runs only in the browser:** quiz generation (`quiz-utils.js`), SM-2 review scheduling (`sm2.js`, saved in localStorage) and the demo backend. These are plain functions with Node tests.
-- **Known gaps** (also listed below): no CSRF protection and `Access-Control-Allow-Origin: *` on the endpoints.
+- **Known gaps** (also listed below): Review progress is not synced between devices or accounts (localStorage only); no CSRF protection and `Access-Control-Allow-Origin: *` on the endpoints.
 
 ## 🔭 Ideas for future improvements
 
