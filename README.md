@@ -72,6 +72,7 @@ The defaults match a typical MAMP setup (`127.0.0.1:8889`, user `root`). Change 
 ```bash
 node --test tests/*.test.js   # quiz logic, SM-2 scheduling, escaping checks
 php tests/run.php             # configuration loading and password rules
+node tests/e2e/demo-smoke.mjs # browser smoke test of demo mode (needs Playwright; run by hand, not in CI)
 ```
 
 Tests also run automatically on every pull request through GitHub Actions.
@@ -131,7 +132,7 @@ Browser (HTML + vanilla JS)                      Server (PHP 8 + PDO)           
 - Replace the "delete everything and re-insert" saving in `api.php` with per-item updates.
 - Add CSRF protection and restrict the CORS headers to the app's own origin.
 - Add server-side validation for schedule times and chapter fields.
-- Automated browser tests for the main flows.
+- Automated browser tests for the main flows (a demo-mode smoke test exists in `tests/e2e/`; it is not in CI yet and covers only page loading, not clicks).
 
 ## 📝 Notes on this version
 
