@@ -67,10 +67,17 @@ The defaults match a typical MAMP setup (`127.0.0.1:8889`, user `root`). Change 
 
 > 🔒 Never commit `env.local` or share your API key. Use a dedicated MySQL user instead of `root` if you ever host this online.
 
+### Install on your phone (PWA)
+The app has a web app manifest (`manifest.webmanifest`), icons and a service worker (`sw.js`) that caches the static pages
+(HTML, CSS, JS, icons) so they open offline; an unknown page offline shows `offline.html`. Requests to `backend/` and any
+non-GET request are never cached or answered by the service worker, so user data always comes from the server.
+The service worker needs HTTPS or `localhost`. Android (Chrome): menu → Add to Home screen / Install app.
+iPhone (Safari): Share → Add to Home Screen. Not tested on real phones yet; checked in desktop Chromium at 360 px width.
+
 ## 🧪 Tests
 
 ```bash
-node --test tests/*.test.js   # quiz logic, SM-2 scheduling, escaping checks
+node --test tests/*.test.js   # quiz logic, SM-2 scheduling, escaping checks, PWA manifest and service worker rules
 php tests/run.php             # configuration loading and password rules
 ```
 
@@ -108,6 +115,10 @@ Taken from the real app in headless Chromium, in demo mode (`?demo=1`, two sampl
 Review mode on a phone-sized screen (two sample chapter points that include HTML, to show it is escaped):
 
 ![Review today on a phone](docs/screenshots/review-mode-phone.png)
+
+Dashboard at 360 px width (demo mode), the top bar wraps instead of overflowing:
+
+![Dashboard on a phone](docs/screenshots/dashboard-phone.png)
 
 ## 🏗️ Architecture
 

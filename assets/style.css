@@ -292,3 +292,25 @@
   }
 }
 
+
+/* Phone layout: let the top bar wrap instead of overflowing (360 px wide screens) */
+@media (max-width: 640px) {
+  .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .nav{order:3;flex-basis:100%;justify-content:space-between;gap:4px}
+  .nav a{padding:10px 10px;min-height:44px;display:inline-flex;align-items:center}
+  .iconbtn{min-height:44px;min-width:44px;justify-content:center}
+  .brand{margin-right:auto}
+}
+@media (max-width: 900px) {
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid > *, .card{min-width:0}
+}
+@media (max-width: 640px) {
+  .card{overflow-x:auto}
+}
+@media (max-width: 768px) {
+  .hero{width:auto;height:auto;min-height:0}
+}
+@media (max-width: 640px) {
+  .color-picker{flex-wrap:wrap;border-radius:18px}
+}
