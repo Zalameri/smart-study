@@ -51,4 +51,15 @@ $parts = $imgReq['contents'][0]['parts'];
 check('image request adds inline_data', count($parts) === 2 && $parts[1]['inline_data']['mime_type'] === 'image/jpeg' && $parts[1]['inline_data']['data'] === $okImg['data']);
 check('demo sample is clearly labelled', strpos(demo_photo_summary(), 'DEMO SAMPLE') !== false);
 
+$gemini = json_decode('{"candidates":[{"content":{"parts":[{"text":"Part one. "},{"text":"Part two."}]}}]}', true);
+check('joins all Gemini text parts', extract_gemini_text($gemini) === 'Part one. Part two.');
+$arabic = json_decode('{"candidates":[{"content":{"parts":[{"text":"ملخص الفصل"}]}}]}', true);
+check('keeps Arabic text from Gemini', extract_gemini_text($arabic) === 'ملخص الفصل');
+$mixed = json_decode('{"candidates":[{"content":{"parts":[{"inlineData":{}},{"text":"ok"},{"text":5}]}}]}', true);
+check('skips parts without string text', extract_gemini_text($mixed) === 'ok');
+check('empty parts give empty text', extract_gemini_text(['candidates' => [['content' => ['parts' => []]]]]) === '');
+check('missing candidates is rejected', extract_gemini_text(json_decode('{"error":{"code":400}}', true)) === null);
+check('missing parts is rejected', extract_gemini_text(['candidates' => [['finishReason' => 'SAFETY']]]) === null);
+check('non-JSON response is rejected', extract_gemini_text(json_decode('<html>', true)) === null);
+
 exit($failures ? 1 : 0);

@@ -137,3 +137,25 @@ function demo_photo_summary(): string
         . "- Example: d/dx (x^3) = 3x^2.\n"
         . "Add a key to env.local to get real key points from your photo.";
 }
+
+/**
+ * Join the text parts of a decoded Gemini generateContent response.
+ * Returns null when the response does not have the expected candidates/content/parts shape.
+ */
+function extract_gemini_text($result): ?string
+{
+    if (
+        !is_array($result) ||
+        !isset($result['candidates'][0]['content']['parts']) ||
+        !is_array($result['candidates'][0]['content']['parts'])
+    ) {
+        return null;
+    }
+    $text = '';
+    foreach ($result['candidates'][0]['content']['parts'] as $part) {
+        if (is_array($part) && isset($part['text']) && is_string($part['text'])) {
+            $text .= $part['text'];
+        }
+    }
+    return $text;
+}
