@@ -84,21 +84,11 @@ if ($httpCode < 200 || $httpCode >= 300) {
     exit;
 }
 
-$result = json_decode($response, true);
-if (
-    !isset($result["candidates"][0]["content"]["parts"]) ||
-    !is_array($result["candidates"][0]["content"]["parts"])
-) {
+$summaryText = extract_gemini_text(json_decode($response, true));
+if ($summaryText === null) {
     http_response_code(500);
     echo json_encode(["error" => "Unexpected API response"]);
     exit;
-}
-
-$summaryText = "";
-foreach ($result["candidates"][0]["content"]["parts"] as $part) {
-    if (isset($part["text"])) {
-        $summaryText .= $part["text"];
-    }
 }
 
 echo json_encode([
