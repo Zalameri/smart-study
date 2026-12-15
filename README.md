@@ -110,6 +110,12 @@ Review mode on a phone-sized screen (two sample chapter points that include HTML
 
 ![Review today on a phone](docs/screenshots/review-mode-phone.png)
 
+Arabic quiz on a phone-sized screen (390 px wide). In demo mode the quiz is built from one sample Arabic chapter, and the questions are picked at random, so a new quiz looks different each time:
+
+![Arabic quiz on a phone](docs/screenshots/quiz-arabic-phone.png)
+
+Known issues visible in this screenshot (not fixed yet): the quiz text is not right-to-left aligned, and the top menu is wider than a 390 px screen. The open pull request that makes the app installable on phones also fixes the phone layout.
+
 ## 🏗️ Architecture
 
 ```text
