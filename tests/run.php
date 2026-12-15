@@ -34,6 +34,21 @@ $sc = row_to_client('schedule', ['course_id' => 'c1', 'start_time' => '09:00', '
 check('schedule rows get courseId/start/end', $sc['courseId'] === 'c1' && $sc['start'] === '09:00' && $sc['end'] === '10:00');
 check('course rows are unchanged', row_to_client('courses', ['id' => 'c1', 'name' => 'x']) === ['id' => 'c1', 'name' => 'x']);
 
+// Round trip: the field names row_to_client() sends to the browser are the ones api.php reads back on save.
+$dbSchedule = ['id' => 's1', 'user_id' => 7, 'type' => 'class', 'course_id' => 'c9', 'title' => null, 'day' => 'Sun', 'start_time' => '08:00', 'end_time' => '09:30', 'place' => 'B2', 'note' => ''];
+$clientSchedule = row_to_client('schedule', $dbSchedule);
+check('schedule keeps the original snake_case columns', $clientSchedule['course_id'] === 'c9' && $clientSchedule['start_time'] === '08:00' && $clientSchedule['end_time'] === '09:30');
+check('schedule round trip: save reads courseId/start/end', ($clientSchedule['courseId'] ?? null) === 'c9' && ($clientSchedule['start'] ?? null) === '08:00' && ($clientSchedule['end'] ?? null) === '09:30');
+check('schedule fields without a mapping pass through', $clientSchedule['day'] === 'Sun' && $clientSchedule['place'] === 'B2' && $clientSchedule['type'] === 'class');
+$noCourse = row_to_client('schedule', ['id' => 's2', 'course_id' => null, 'start_time' => '10:00', 'end_time' => '11:00']);
+check('a NULL course_id (personal event) stays NULL, not dropped', array_key_exists('courseId', $noCourse) && $noCourse['courseId'] === null);
+$partial = row_to_client('schedule', ['id' => 's3']);
+check('missing columns are not invented', $partial === ['id' => 's3']);
+$chapter = row_to_client('chapters', ['id' => 'h2', 'course_id' => 'c9', 'title' => 'مقدمة', 'points' => ['نقطة ١', 'نقطة ٢']]);
+check('chapter keeps Arabic title and decoded points', $chapter['title'] === 'مقدمة' && $chapter['points'] === ['نقطة ١', 'نقطة ٢'] && $chapter['courseId'] === 'c9');
+check('chapters never get start/end fields', !array_key_exists('start', $chapter) && !array_key_exists('end', $chapter));
+check('unknown tables are left alone', row_to_client('settings', ['course_id' => 'c1', 'start_time' => 'x']) === ['course_id' => 'c1', 'start_time' => 'x']);
+
 $okImg = ['mime' => 'image/jpeg', 'data' => base64_encode('fake-jpeg-bytes')];
 check('accepts a small JPEG', validate_summarize_image($okImg) === null);
 check('rejects non-array image', validate_summarize_image('x') !== null);
