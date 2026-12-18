@@ -54,6 +54,13 @@ function mutate(s) {
  */
 function generateQuiz(facts, count, mode) {
   const items = [];
+  const seen = new Set(); // no two questions with the same text in one quiz
+  const add = item => {
+    if (seen.has(item.question)) return false;
+    seen.add(item.question);
+    items.push(item);
+    return true;
+  };
   const maxAttempts = count * 20;
   let attempts = 0;
 
@@ -80,11 +87,11 @@ function generateQuiz(facts, count, mode) {
         .filter(Boolean);
 
       const options = shuffle([answer, ...distract.slice(0, 3)]);
-      items.push({ kind: 'mcq', question, options, answer });
+      add({ kind: 'mcq', question, options, answer });
     } else if (kind === 'tf') {
       const isTrue = Math.random() > 0.5;
       const qText = isTrue ? fact : mutate(fact);
-      items.push({ kind: 'tf', question: `True or False: ${qText}`, answer: isTrue });
+      add({ kind: 'tf', question: `True or False: ${qText}`, answer: isTrue });
     } else if (kind === 'fitb') {
       const words = fact.split(' ');
       const idx = Math.min(words.length - 1, Math.max(1, Math.floor(words.length * 0.6)));
@@ -93,7 +100,7 @@ function generateQuiz(facts, count, mode) {
       const question = `Fill in the blank: ${words
         .map((w, i) => (i === idx ? '____' : w))
         .join(' ')}`;
-      items.push({ kind: 'fitb', question, answer });
+      add({ kind: 'fitb', question, answer });
     }
   }
   return items;
