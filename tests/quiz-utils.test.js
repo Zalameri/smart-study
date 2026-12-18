@@ -54,3 +54,19 @@ test('firstQuizzableCourse picks the first course with enough chapter points', (
   assert.strictEqual(firstQuizzableCourse([], chapters), null);
   assert.strictEqual(firstQuizzableCourse(courses, null), null);
 });
+
+test('a quiz never repeats the same question text', () => {
+  // Only two facts, so true/false questions collide often without de-duplication.
+  const facts = ['Python is interpreted', 'Java is compiled'];
+  for (let run = 0; run < 50; run++) {
+    const quiz = generateQuiz(facts, 6, 'tf');
+    const texts = quiz.map(q => q.question);
+    assert.strictEqual(new Set(texts).size, texts.length);
+  }
+});
+
+test('de-duplication still fills a quiz when enough distinct facts exist', () => {
+  const facts = ['A one', 'B two', 'C three', 'D four', 'E five', 'F six'].map(f => `${f} stays true`);
+  const quiz = generateQuiz(facts, 3, 'fitb');
+  assert.strictEqual(quiz.length, 3);
+});

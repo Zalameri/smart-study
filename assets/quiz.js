@@ -231,7 +231,9 @@ function renderQuiz(items) {
     card.className = 'card quiz-card';
     card.dataset.idx = idx;
     card.style.marginBottom = '10px';
-    card.innerHTML = `<h3 style="margin-top:0">Q${idx + 1}. ${escapeHtml(q.question)}</h3>`;
+    // The label stays left-to-right; the question text picks its own direction
+    // (dir="auto") so Arabic questions are aligned right-to-left.
+    card.innerHTML = `<h3 style="margin-top:0"><span>Q${idx + 1}.</span> <span dir="auto">${escapeHtml(q.question)}</span></h3>`;
 
     if (q.kind === 'mcq') {
       const box = document.createElement('div');
