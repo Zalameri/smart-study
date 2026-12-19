@@ -1,4 +1,5 @@
 // Browser smoke test for demo mode (?demo=1): no PHP or MySQL needed.
+// Also checks that no page scrolls horizontally at phone width (360 px).
 // Not part of CI (CI cannot be changed by the automation); run it by hand:
 //   npm i --no-save playwright   (or use a global Playwright)  then  node tests/e2e/demo-smoke.mjs
 import http from 'node:http';
@@ -34,7 +35,7 @@ const CHECKS = [
 const browser = await chromium.launch();
 let failed = 0;
 for (const [page, text] of CHECKS) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -42,6 +43,12 @@ for (const [page, text] of CHECKS) {
   let ok = true, why = '';
   try { await p.getByText(text).first().waitFor({ timeout: 5000 }); }
   catch { ok = false; why = `text "${text}" not found`; }
+  // Phone-width check: the page must not scroll sideways at 360 px.
+  if (ok) {
+    const { scroll, client } = await p.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    if (scroll > client) { ok = false; why = `horizontal overflow at 360px (scrollWidth ${scroll} > ${client})`; }
+  }
   if (errors.length) { ok = false; why += ` JS errors: ${errors.join('; ')}`; }
   console.log(`${ok ? 'PASS' : 'FAIL'} ${page}${why ? ' - ' + why : ''}`);
   if (!ok) failed++;
