@@ -72,7 +72,7 @@ The defaults match a typical MAMP setup (`127.0.0.1:8889`, user `root`). Change 
 ```bash
 node --test tests/*.test.js   # quiz logic, SM-2 scheduling, escaping checks
 php tests/run.php             # configuration loading and password rules
-node tests/e2e/demo-smoke.mjs # browser smoke test of demo mode (needs Playwright; run by hand, not in CI)
+node tests/e2e/demo-smoke.mjs # browser smoke test of demo mode + no horizontal scroll at 360 px (needs Playwright; run by hand, not in CI)
 ```
 
 Tests also run automatically on every pull request through GitHub Actions.
